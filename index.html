@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Takip">
+<title>Kilo Takip</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f5f5f3;--bg3:#eeede9;
+  --text:#1a1a18;--text2:#6b6b67;--text3:#9b9b96;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --amber:#854F0B;--amber-bg:#FAEEDA;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --r:10px;--rl:14px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;
+  --text:#f0efe9;--text2:#9b9b96;--text3:#6b6b67;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+  --green:#97C459;--green-bg:#173404;
+  --blue:#85B7EB;--blue-bg:#042C53;
+  --amber:#EF9F27;--amber-bg:#412402;
+  --red:#F09595;--red-bg:#501313;
+}}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;font-size:16px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.nav{display:flex;background:var(--bg);border-bottom:0.5px solid var(--border);position:sticky;top:0;z-index:10}
+.nav button{flex:1;padding:12px 4px 10px;font-size:11px;font-weight:500;background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);cursor:pointer;letter-spacing:.02em;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.nav button.active{color:var(--text);border-bottom-color:var(--text)}
+.content{flex:1;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.section{display:none}.section.active{display:block}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--bg2);border-radius:var(--r);padding:14px 12px}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:6px}
+.metric-value{font-size:24px;font-weight:600;color:var(--text);line-height:1}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.pw{margin-bottom:12px}
+.ph{display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:5px}
+.ph strong{color:var(--text);font-weight:500}
+.pb{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;transition:width .4s ease}
+.fg{background:#639922}.fb{background:#378ADD}.fa{background:#BA7517}.fr{background:#E24B4A}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--rl);padding:16px;margin-bottom:12px}
+.ct{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.week-row{display:flex;gap:6px;margin-bottom:16px}
+.dp{flex:1;text-align:center;padding:8px 2px 6px;border-radius:8px;font-size:11px;font-weight:500;background:var(--bg2);color:var(--text3);border:0.5px solid transparent}
+.dp.today{border-color:var(--text);color:var(--text);background:var(--bg)}
+.dot{width:4px;height:4px;border-radius:50%;margin:3px auto 0;background:transparent}
+.dp.has-data .dot{background:#639922}.dp.over .dot{background:#E24B4A}
+.ml{list-style:none}
+.mi{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.mi:last-child{border-bottom:none;padding-bottom:0}
+.mn{font-size:15px;color:var(--text)}
+.mm{font-size:12px;color:var(--text3);margin-top:2px}
+.mk{font-size:15px;font-weight:500;color:var(--text);text-align:right;white-space:nowrap}
+.mma{font-size:11px;color:var(--text3);margin-top:2px;text-align:right}
+.mdel{background:none;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:0 0 0 8px;line-height:1;-webkit-tap-highlight-color:transparent}
+.form{display:flex;flex-direction:column;gap:10px}
+.form input,.form select,.form textarea{width:100%;padding:12px;font-size:15px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);-webkit-appearance:none;outline:none;font-family:inherit}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--text)}
+.form textarea{height:90px;resize:none}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{width:100%;padding:14px;background:var(--text);color:var(--bg);border:none;border-radius:var(--r);font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:opacity .1s;text-decoration:none;display:block;text-align:center}
+.btn:active{opacity:.75}
+.btn2{width:100%;padding:14px;background:none;border:0.5px solid var(--border2);border-radius:var(--r);font-size:15px;color:var(--text);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;text-decoration:none;display:block;text-align:center}
+.hint{font-size:13px;color:var(--text3);line-height:1.5;margin-bottom:10px}
+.paste-area{width:100%;height:80px;font-size:12px;font-family:monospace;padding:8px;border:0.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);color:var(--text);resize:none}
+.parse-box{background:var(--bg2);border-radius:var(--r);padding:12px 14px;margin-top:10px;display:none}
+.err{font-size:12px;color:var(--red);margin-top:6px;display:none}
+.tag{display:inline-block;font-size:12px;padding:4px 10px;border-radius:20px;margin:3px 3px 0 0}
+.tg{background:var(--green-bg);color:var(--green)}
+.ta{background:var(--amber-bg);color:var(--amber)}
+.tr{background:var(--red-bg);color:var(--red)}
+.tb{background:var(--blue-bg);color:var(--blue)}
+.weight-hero{text-align:center;padding:24px 0 20px}
+.wb{font-size:56px;font-weight:600;color:var(--text);line-height:1}
+.wu{font-size:22px;font-weight:400;color:var(--text2)}
+.wc{font-size:15px;margin-top:8px}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--border);font-size:14px}
+.sr:last-child{border-bottom:none}
+.sr span:first-child{color:var(--text2)}.sr span:last-child{font-weight:500;color:var(--text)}
+.cw{position:relative;width:100%;height:200px;margin-bottom:16px}
+.wdr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border);margin-bottom:6px}
+.wdl{font-size:13px;color:var(--text2)}.wdv{font-size:13px;font-weight:500;color:var(--text)}
+.ai-result{margin-top:12px;padding:14px;background:var(--bg2);border-radius:var(--r);font-size:14px;line-height:1.65;color:var(--text);white-space:pre-wrap;display:none}
+.empty{text-align:center;padding:28px 0;color:var(--text3);font-size:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+.steps{font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:12px}
+.claude-link{display:block;padding:12px;background:var(--text);color:var(--bg);border-radius:var(--r);font-size:14px;font-weight:500;text-align:center;text-decoration:none;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav">
+    <button class="active" onclick="showTab('today',this)">Bugün</button>
+    <button onclick="showTab('log',this)">Kayıt</button>
+    <button onclick="showTab('weight',this)">Kilo</button>
+    <button onclick="showTab('ai',this)">Analiz</button>
+  </nav>
+  <div class="content">
+
+    <!-- TODAY -->
+    <div id="tab-today" class="section active">
+      <div class="week-row" id="weekRow"></div>
+      <div class="metrics" id="todayMetrics"></div>
+      <div id="todayProgress"></div>
+      <div class="card">
+        <div class="ct">Öğünler</div>
+        <ul class="ml" id="todayMeals"></ul>
+      </div>
+      <div id="todayTags" style="margin-bottom:8px"></div>
+    </div>
+
+    <!-- LOG -->
+    <div id="tab-log" class="section">
+      <div class="card">
+        <div class="ct">Öğün ekle</div>
+        <div class="hint">Ne yediğini serbest yaz. Claude JSON analiz yapacak, sen yapıştırıp kaydedeceksin.</div>
+        <div class="form">
+          <textarea id="mealText" placeholder="Ör: Sabah 3 yumurta, 2 dilim tam buğday ekmek ve 1 avokado yedim"></textarea>
+          <button class="btn" onclick="startMealAnalysis()">Claude ile analiz et →</button>
+        </div>
+        <div class="parse-box" id="mealParseBox">
+          <div class="steps">1. Aşağıdan Claude'u aç (yeni sekme)<br>2. Claude'un verdiği JSON'u kopyala<br>3. Alttaki kutuya yapıştır → Kaydet</div>
+          <a id="mealClaudeLink" href="#" target="_blank" rel="noopener" class="claude-link">Claude'da aç →</a>
+          <textarea class="paste-area" id="mealJsonPaste" placeholder='{"name":"Kahvaltı","kcal":520,"protein":22,"carb":38,"fat":28,"type":"normal","note":"..."}'></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" onclick="saveMealFromJson()">Kaydet</button>
+            <button class="btn2" onclick="document.getElementById('mealParseBox').style.display='none'">İptal</button>
+          </div>
+          <div class="err" id="mealErr">Geçersiz JSON. Claude'dan gelen JSON'u olduğu gibi yapıştır.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">Antrenman ekle</div>
+        <div class="hint">Ne yaptığını yaz. Claude JSON döndürecek, sen yapıştır ve kaydet.</div>
+        <div class="form">
+          <textarea id="workoutText" placeholder="Ör: 30 dk koşu yaptım, sonra 3 set squat ve bench press. Toplam 1 saat."></textarea>
+          <button class="btn" onclick="startWorkoutAnalysis()">Claude ile analiz et →</button>
+        </div>
+        <div class="parse-box" id="workoutParseBox">
+          <div class="steps">1. Claude'u aç<br>2. JSON'u kopyala<br>3. Yapıştır → Kaydet</div>
+          <a id="workoutClaudeLink" href="#" target="_blank" rel="noopener" class="claude-link">Claude'da aç →</a>
+          <textarea class="paste-area" id="workoutJsonPaste" placeholder='{"type":"Koşu","duration":30,"kcalBurned":285,"note":"..."}'></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" onclick="saveWorkoutFromJson()">Kaydet</button>
+            <button class="btn2" onclick="document.getElementById('workoutParseBox').style.display='none'">İptal</button>
+          </div>
+          <div class="err" id="workoutErr">Geçersiz JSON.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">Uyku & Stres</div>
+        <div class="form">
+          <div class="r2">
+            <input type="number" id="sleepH" placeholder="Uyku (saat)" step="0.5" inputmode="decimal">
+            <select id="stressL">
+              <option value="1">Düşük stres</option>
+              <option value="2">Orta stres</option>
+              <option value="3">Yüksek stres</option>
+            </select>
+          </div>
+          <button class="btn" onclick="saveSleep()">Kaydet</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEIGHT -->
+    <div id="tab-weight" class="section">
+      <div class="card">
+        <div class="weight-hero" id="weightHero">
+          <div class="wb">95<span class="wu"> kg</span></div>
+          <div class="wc" style="color:var(--text2)">Başlangıç kilosu</div>
+        </div>
+        <div class="form">
+          <div class="wdr">
+            <span class="wdl">Tarih</span>
+            <span class="wdv" id="weightDate"></span>
+          </div>
+          <div class="r2">
+            <input type="number" id="newKg" placeholder="Kilo (kg)" step="0.1" inputmode="decimal">
+            <input type="number" id="newBf" placeholder="Yağ % (opsiyonel)" step="0.1" inputmode="decimal">
+          </div>
+          <button class="btn" onclick="saveWeight()">Kaydet</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Grafik</div>
+        <div class="cw" id="chartWrap"><canvas id="weightChart" role="img" aria-label="Kilo grafiği"></canvas></div>
+        <div id="weightHistory"></div>
+      </div>
+      <div class="card">
+        <div class="ct">Hedefler</div>
+        <div class="sr"><span>Başlangıç</span><span>95.0 kg</span></div>
+        <div class="sr"><span>Hedef</span><span>83.0 kg</span></div>
+        <div class="sr"><span>Kalan</span><span id="wRem">12.0 kg</span></div>
+        <div class="sr"><span>Mevcut BMI</span><span id="wBMI">28.4</span></div>
+        <div class="sr"><span>Hedef BMI</span><span>24.8</span></div>
+      </div>
+      <div class="card">
+        <div class="ct">Genel analiz</div>
+        <div class="hint">Tüm sürecini kilo, öğün, antrenman verileriyle birleştirerek stratejik değerlendirme yapar.</div>
+        <button class="btn2" id="progressBtn" onclick="startProgressAnalysis()">Süreci analiz et →</button>
+        <div class="ai-result" id="progressResult"></div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div id="tab-ai" class="section">
+      <div class="card">
+        <div class="ct">Öğün analizi</div>
+        <div class="form">
+          <textarea id="aiMealText" placeholder="Ör: Öğle — 2 köfte, 1 porsiyon pilav, ayran"></textarea>
+          <button class="btn2" onclick="openAiMeal()">Claude'da analiz et →</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Günlük özet</div>
+        <button class="btn2" onclick="openDailySummary()">Bugünü Claude'da değerlendir →</button>
+      </div>
+      <div class="card">
+        <div class="ct">Profilim</div>
+        <div class="sr"><span>Yaş / Boy</span><span>34 · 183 cm</span></div>
+        <div class="sr"><span>Başlangıç</span><span>95 kg</span></div>
+        <div class="sr"><span>Hedef</span><span>83 kg</span></div>
+        <div class="sr"><span>Kalori hedefi</span><span>2.200 kcal/gün</span></div>
+        <div class="sr"><span>TDEE</span><span>~2.700 kcal</span></div>
+        <div class="sr"><span>Protein hedefi</span><span>171–209 g/gün</span></div>
+        <div class="sr"><span>Geçmiş</span><span>Yo-yo (83→95 kg)</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const P={kcal:2200,prot:190,carb:220,fat:70,tdee:2700};
+let wChart=null;
+
+function gs(){try{return JSON.parse(localStorage.getItem('burak_v2')||'{}')}catch(e){return{}}}
+function ss(d){try{localStorage.setItem('burak_v2',JSON.stringify(d))}catch(e){}}
+function dk(){return new Date().toISOString().split('T')[0]}
+function gdd(k){const s=gs();if(!s[k])s[k]={meals:[],workouts:[],sleep:null,stress:null};return s[k]}
+function sdd(k,d){const s=gs();s[k]=d;ss(s)}
+function tot(meals){return meals.reduce((a,m)=>({kcal:a.kcal+(m.kcal||0),prot:a.prot+(m.protein||0),carb:a.carb+(m.carb||0),fat:a.fat+(m.fat||0)}),{kcal:0,prot:0,carb:0,fat:0})}
+function fmtr(dateStr){const[y,m,d]=dateStr.split('-');const mo=['','Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];return d+' '+mo[+m]+' '+y}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+function showTab(n,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(n==='today')renderToday();
+  if(n==='weight')renderWeight();
+}
+
+function claudeUrl(prompt){return'https://claude.ai/new?q='+encodeURIComponent(prompt)}
+
+// ── MEAL ANALYSIS ──────────────────────────────────────────────────────────
+function startMealAnalysis(){
+  const text=document.getElementById('mealText').value.trim();
+  if(!text){toast('Önce ne yediğini yaz');return}
+  const prompt=`Aşağıdaki öğünün besin değerlerini hesapla. Türk ürünleri varsa (Sek, Pınar, Ülker, Torku, vb.) web'de o ürünün resmi besin değerlerini ara ve bul. Gram/miktar belirtilmişse onları kullan, belirtilmemişse standart porsiyon miktarını varsay.
+
+ÖĞÜN: ${text}
+
+ADIMLAR:
+1. Her yiyecek/içecek için ayrı ayrı besin değerini bul (Türk markalı ürünlerde mutlaka web araması yap)
+2. Miktarları uygula
+3. Toplamları hesapla
+4. Sonucu JSON olarak ver
+
+ÇIKTI: Sadece şu JSON formatında döndür, başka hiçbir şey yazma, kod bloğu kullanma:
+{"name":"kısa öğün adı max 40 karakter","kcal":0,"protein":0,"carb":0,"fat":0,"type":"normal","note":"kaynak veya önemli not"}
+
+Kurallar: type normal/refeeding/cheat olabilir. Tüm sayılar tam sayı (yuvarla). Sadece JSON döndür.`;
+  const box=document.getElementById('mealParseBox');
+  document.getElementById('mealClaudeLink').href=claudeUrl(prompt);
+  document.getElementById('mealJsonPaste').value='';
+  document.getElementById('mealErr').style.display='none';
+  box.style.display='block';
+}
+
+function saveMealFromJson(){
+  const raw=document.getElementById('mealJsonPaste').value.trim();
+  const err=document.getElementById('mealErr');
+  err.style.display='none';
+  try{
+    const meal=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    if(!meal.kcal)throw new Error('kcal eksik');
+    const now=new Date();
+    meal.time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+    meal.protein=meal.protein||0;meal.carb=meal.carb||0;meal.fat=meal.fat||0;
+    const k=dk();const d=gdd(k);d.meals.push(meal);sdd(k,d);
+    document.getElementById('mealText').value='';
+    document.getElementById('mealParseBox').style.display='none';
+    toast('Öğün kaydedildi');
+    document.querySelectorAll('.nav button')[0].click();
+  }catch(e){err.style.display='block'}
+}
+
+// ── WORKOUT ANALYSIS ───────────────────────────────────────────────────────
+function startWorkoutAnalysis(){
+  const text=document.getElementById('workoutText').value.trim();
+  if(!text){toast('Önce antrenmanı yaz');return}
+  const prompt=`Spor koçusun. Aşağıdaki antrenmanı analiz et ve SADECE JSON döndür, markdown kullanma.
+
+Antrenman: ${text}
+
+Tam olarak bu formatta döndür:
+{"type":"Direnç/Koşu/Yürüyüş/CrossFit/Karma","duration":0,"kcalBurned":0,"note":"kısa özet"}
+
+duration dakika cinsinden tam sayı. Sadece JSON.`;
+  const box=document.getElementById('workoutParseBox');
+  document.getElementById('workoutClaudeLink').href=claudeUrl(prompt);
+  document.getElementById('workoutJsonPaste').value='';
+  document.getElementById('workoutErr').style.display='none';
+  box.style.display='block';
+}
+
+function saveWorkoutFromJson(){
+  const raw=document.getElementById('workoutJsonPaste').value.trim();
+  const err=document.getElementById('workoutErr');
+  err.style.display='none';
+  try{
+    const w=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    if(!w.duration)throw new Error();
+    const k=dk();const d=gdd(k);d.workouts.push(w);sdd(k,d);
+    document.getElementById('workoutText').value='';
+    document.getElementById('workoutParseBox').style.display='none';
+    toast('Antrenman kaydedildi');
+    document.querySelectorAll('.nav button')[0].click();
+  }catch(e){err.style.display='block'}
+}
+
+// ── SLEEP ──────────────────────────────────────────────────────────────────
+function saveSleep(){
+  const sl=parseFloat(document.getElementById('sleepH').value);
+  if(!sl){toast('Uyku saati gir');return}
+  const k=dk();const d=gdd(k);
+  d.sleep=sl;d.stress=parseInt(document.getElementById('stressL').value)||1;
+  sdd(k,d);
+  document.getElementById('sleepH').value='';
+  toast('Kaydedildi');
+  document.querySelectorAll('.nav button')[0].click();
+}
+
+// ── TODAY RENDER ───────────────────────────────────────────────────────────
+function renderWeekRow(){
+  const row=document.getElementById('weekRow');
+  const days=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'];
+  const today=new Date();const dow=today.getDay();
+  const off=(dow===0?-6:1-dow);
+  const s=gs();row.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=new Date(today);d.setDate(today.getDate()+off+i);
+    const k=d.toISOString().split('T')[0];
+    const isT=k===dk();
+    const dd=s[k];let hasD=false,isO=false;
+    if(dd&&dd.meals&&dd.meals.length>0){hasD=true;if(tot(dd.meals).kcal>P.kcal+200)isO=true}
+    row.innerHTML+=`<div class="dp${isT?' today':''}${hasD?(isO?' over':' has-data'):''}">${days[i]}<div class="dot"></div></div>`;
+  }
+}
+
+function renderToday(){
+  renderWeekRow();
+  const k=dk();const data=gdd(k);const t=tot(data.meals);
+  const rem=P.kcal-t.kcal;const rc=rem<0?'#E24B4A':'var(--text)';
+  document.getElementById('todayMetrics').innerHTML=`
+    <div class="metric"><div class="metric-label">Alınan kalori</div><div class="metric-value">${Math.round(t.kcal)}</div><div class="metric-sub">hedef ${P.kcal}</div></div>
+    <div class="metric"><div class="metric-label">${rem<0?'Aşım':'Kalan'}</div><div class="metric-value" style="color:${rc}">${Math.round(Math.abs(rem))}</div><div class="metric-sub">kcal</div></div>
+    <div class="metric"><div class="metric-label">Protein</div><div class="metric-value">${Math.round(t.prot)}g</div><div class="metric-sub">hedef ${P.prot}g</div></div>
+    <div class="metric"><div class="metric-label">Öğün</div><div class="metric-value">${data.meals.length}</div><div class="metric-sub">${data.workouts.length} antrenman</div></div>`;
+  const kp=Math.min(100,Math.round(t.kcal/P.kcal*100));
+  const pp=Math.min(100,Math.round(t.prot/P.prot*100));
+  const kc=t.kcal>P.kcal+200?'fr':t.kcal>P.kcal?'fa':'fg';
+  document.getElementById('todayProgress').innerHTML=`
+    <div class="pw"><div class="ph"><span>Kalori</span><strong>${kp}%</strong></div><div class="pb"><div class="pf ${kc}" style="width:${kp}%"></div></div></div>
+    <div class="pw" style="margin-top:8px"><div class="ph"><span>Protein</span><strong>${pp}%</strong></div><div class="pb"><div class="pf fb" style="width:${pp}%"></div></div></div>`;
+  const ml=document.getElementById('todayMeals');
+  if(!data.meals.length){ml.innerHTML='<div class="empty">Henüz öğün eklenmedi</div>'}
+  else ml.innerHTML=data.meals.map((m,i)=>`<li class="mi">
+    <div style="flex:1;min-width:0"><div class="mn">${m.name}</div>
+    <div class="mm">${m.time||''}${m.type!=='normal'?' · '+(m.type==='refeeding'?'Refeeding':'Cheat'):''}</div>
+    ${m.note?`<div style="font-size:12px;color:var(--text3);margin-top:2px">${m.note}</div>`:''}</div>
+    <div style="text-align:right;padding-left:8px;flex-shrink:0">
+      <div class="mk">${Math.round(m.kcal)} kcal</div>
+      <div class="mma">P:${Math.round(m.protein||0)} K:${Math.round(m.carb||0)} Y:${Math.round(m.fat||0)}</div>
+      <button class="mdel" onclick="delMeal(${i})">×</button>
+    </div></li>`).join('');
+  let tags='';
+  data.workouts.forEach(w=>tags+=`<span class="tag tb">${w.type} ${w.duration}dk</span>`);
+  if(data.sleep)tags+=`<span class="tag tg">Uyku ${data.sleep}s</span>`;
+  if(data.stress)tags+=`<span class="tag ${['','tg','ta','tr'][data.stress]}">${['','Düşük stres','Orta stres','Yüksek stres'][data.stress]}</span>`;
+  document.getElementById('todayTags').innerHTML=tags;
+}
+
+function delMeal(i){const k=dk();const d=gdd(k);d.meals.splice(i,1);sdd(k,d);renderToday()}
+
+// ── WEIGHT ─────────────────────────────────────────────────────────────────
+function renderWeight(){
+  const el=document.getElementById('weightDate');if(el)el.textContent=fmtr(dk());
+  const s=gs();const wh=s.__weights||[{date:'2026-05-01',kg:95}];
+  const lat=wh[wh.length-1];const diff=+(lat.kg-95).toFixed(1);
+  const rem=Math.max(0,lat.kg-83);
+  const dc=diff<0?'#639922':diff>0?'#E24B4A':'var(--text2)';
+  const sg=diff<=0?'':'+';
+  document.getElementById('weightHero').innerHTML=`<div class="wb">${lat.kg.toFixed(1)}<span class="wu"> kg</span></div><div class="wc" style="color:${dc}">${sg}${diff} kg başlangıçtan</div>`;
+  document.getElementById('wRem').textContent=rem.toFixed(1)+' kg';
+  document.getElementById('wBMI').textContent=(lat.kg/3.3489).toFixed(1);
+  const rec=[...wh].reverse().slice(0,6);
+  document.getElementById('weightHistory').innerHTML=rec.map((w,i)=>{
+    const prev=wh[wh.length-1-i-1];
+    const dl=prev?+(w.kg-prev.kg).toFixed(1):0;
+    const dco=dl<0?'#639922':dl>0?'#E24B4A':'var(--text3)';
+    return`<div class="sr"><span style="color:var(--text3);font-size:12px">${fmtr(w.date)}</span>
+    <span style="display:flex;align-items:center;gap:8px">
+    ${prev?`<span style="font-size:12px;color:${dco}">${dl>0?'+':''}${dl}</span>`:''}
+    <span>${w.kg.toFixed(1)} kg</span>
+    <button onclick="delWeight(${wh.length-1-i})" style="background:none;border:none;color:var(--text3);font-size:15px;cursor:pointer;padding:0">×</button>
+    </span></div>`}).join('')+(wh.length>6?`<div style="font-size:12px;color:var(--text3);text-align:center;padding:8px">+${wh.length-6} daha</div>`:'');
+  if(wChar)wChar.destroy(),wChar=null;
+  const wrap=document.getElementById('chartWrap');
+  if(wh.length<2){wrap.style.display='none';return}
+  wrap.style.display='block';
+  const ctx=document.getElementById('weightChart').getContext('2d');
+  const dk2=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const gc=dk2?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)';
+  const tc=dk2?'#6b6b67':'#9b9b96';
+  const all=wh.map(w=>w.kg);
+  const mn=Math.floor(Math.min(...all,83)-1);const mx=Math.ceil(Math.max(...all)+1);
+  wChart=new Chart(ctx,{type:'line',data:{
+    labels:wh.map(w=>fmtr(w.date)),
+    datasets:[
+      {data:all,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.07)',borderWidth:2,pointRadius:5,pointBackgroundColor:'#378ADD',fill:true,tension:0.3},
+      {data:wh.map(()=>83),borderColor:'#639922',borderDash:[5,4],borderWidth:1.5,pointRadius:0,fill:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+' kg'}}},
+      scales:{y:{min:mn,max:mx,ticks:{font:{size:11},color:tc,callback:v=>v+' kg'},grid:{color:gc}},
+              x:{ticks:{font:{size:10},color:tc,maxTicksLimit:5,autoSkip:true},grid:{color:gc}}}}});
+}
+
+function delWeight(idx){
+  const s=gs();if(!s.__weights||s.__weights.length<=1){toast('En az 1 kayıt kalmalı');return}
+  s.__weights.splice(idx,1);ss(s);renderWeight();toast('Silindi');
+}
+
+function saveWeight(){
+  const kg=parseFloat(document.getElementById('newKg').value);
+  const bf=parseFloat(document.getElementById('newBf').value)||null;
+  if(!kg||kg<40||kg>250){toast('Geçerli kilo girin');return}
+  const s=gs();if(!s.__weights)s.__weights=[{date:'2026-05-01',kg:95}];
+  s.__weights.push({date:dk(),kg,bodyFat:bf});ss(s);
+  document.getElementById('newKg').value='';document.getElementById('newBf').value='';
+  toast('Kilo kaydedildi');renderWeight();
+}
+
+// ── PROGRESS ANALYSIS ──────────────────────────────────────────────────────
+function startProgressAnalysis(){
+  const s=gs();const today=dk();const start='2026-05-01';
+  const wh=s.__weights||[{date:start,kg:95}];
+  const lat=wh[wh.length-1];const st=wh[0];
+  const lost=+(st.kg-lat.kg).toFixed(1);
+  const days=Math.round((new Date(today)-new Date(start))/86400000);
+  const logged=Object.keys(s).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  let meals=0,kcals=[],prots=[],overK=0,lowP=0,wDays=0,wMins=0,wTypes={},sleeps=[],stress=0,cheat=0,refeed=0;
+  logged.forEach(k=>{
+    const d=s[k];
+    if(d.meals&&d.meals.length){
+      meals+=d.meals.length;
+      const dk2=d.meals.reduce((a,m)=>a+(m.kcal||0),0);
+      const dp=d.meals.reduce((a,m)=>a+(m.protein||0),0);
+      kcals.push(Math.round(dk2));prots.push(Math.round(dp));
+      if(dk2>2400)overK++;if(dp<150)lowP++;
+      d.meals.forEach(m=>{if(m.type==='cheat')cheat++;if(m.type==='refeeding')refeed++;});
+    }
+    if(d.workouts&&d.workouts.length){wDays++;d.workouts.forEach(w=>{wMins+=(w.duration||0);wTypes[w.type]=(wTypes[w.type]||0)+1;})}
+    if(d.sleep)sleeps.push(d.sleep);
+    if(d.stress>=2)stress++;
+  });
+  const avgK=kcals.length?Math.round(kcals.reduce((a,b)=>a+b,0)/kcals.length):'veri yok';
+  const avgP=prots.length?Math.round(prots.reduce((a,b)=>a+b,0)/prots.length):'veri yok';
+  const avgS=sleeps.length?(sleeps.reduce((a,b)=>a+b,0)/sleeps.length).toFixed(1):'veri yok';
+  const wHist=wh.map(w=>`${fmtr(w.date)}: ${w.kg}kg`).join(', ');
+  const prompt=`Sen deneyimli bir kilo yönetimi koçusun. Burak için kapsamlı, stratejik ve kişiselleştirilmiş ilerleme analizi yap.
+
+BURAK'IN PROFİLİ:
+- 34 yaş, 183 cm, başlangıç 95 kg, hedef 83 kg
+- Başlangıç: 1 Mayıs 2026
+- Geçmiş: Yıllarca yo-yo diyet döngüsü (83→95 kg). Hızlı kilo verip geri almış.
+- Psikoloji: "Ya hep ya hiç" düşünce yapısı. Bir şeyi bozunca tamamen bırakma eğilimi.
+- Adaptif termogenez riski yüksek.
+- Hedefler: 2200 kcal/gün, 190g protein/gün, haftada 3-4 antrenman
+
+SÜREÇ VERİLERİ:
+- Geçen gün: ${days}
+- Kilo: ${st.kg}→${lat.kg} kg (${lost>0?'-'+lost:lost===0?'değişim yok':'+'+Math.abs(lost)} kg)
+- Kilo geçmişi: ${wHist}
+- Kayıt günü: ${logged.length}/${days}
+- Öğün: ${meals} kayıt
+- Ort. kalori: ${avgK} kcal (hedef 2200)
+- Ort. protein: ${avgP}g (hedef 190g)
+- Kalori aşım günü: ${overK}, düşük protein günü: ${lowP}
+- Antrenman: ${wDays} gün, ${wMins} dk toplam, türler: ${JSON.stringify(wTypes)}
+- Ort. uyku: ${avgS} saat, yüksek stres günü: ${stress}
+- Cheat: ${cheat}, refeeding: ${refeed}
+
+Türkçe yaz. Gerçekçi ama asla demotive etme. Yo-yo geçmişini ve ya hep ya hiç psikolojisini göz önünde bulundur.
+
+1. GENEL DEĞERLENDİRME (2-3 cümle)
+2. GÜÇLÜ YÖNLER (veriye dayan)
+3. DİKKAT NOKTALARI (potansiyel sorunlar)
+4. STRATEJİK ÖNERİLER (3-4 somut öneri — vücudu şaşırtma, kalori döngüsü, antrenman değişikliği gibi taktikler gerekirse)
+5. ÖNÜMÜZDEKİ 2 HAFTA İÇİN ODAK (1-2 cümle)
+
+Sıcak, koç tonu. Emoji kullanma.`;
+
+  const result=document.getElementById('progressResult');
+  result.style.display='block';
+  result.innerHTML=`<a href="${claudeUrl(prompt)}" target="_blank" rel="noopener" class="claude-link" style="margin-bottom:0">Claude'da analizi başlat (yeni sekme) →</a>`;
+}
+
+// ── AI TAB ─────────────────────────────────────────────────────────────────
+function openAiMeal(){
+  const text=document.getElementById('aiMealText').value.trim();
+  if(!text){toast('Önce öğünü yaz');return}
+  const p=`Beslenme uzmanısın. Şu öğünü analiz et, Türkçe yanıtla.\n\nÖğün: ${text}\n\nProfil: 95kg başlangıç, 183cm, 34 yaş erkek, yo-yo geçmişi, 2200 kcal/gün hedef, 190g protein hedef.\n\nVer: tahmini kalori, protein/karb/yağ (gram), profile göre değerlendirme, kısa öneri.`;
+  window.open(claudeUrl(p),'_blank','noopener');
+}
+
+function openDailySummary(){
+  const k=dk();const data=gdd(k);const t=tot(data.meals);
+  const ms=data.meals.map(m=>`${m.time||'?'} ${m.name}: ${Math.round(m.kcal)}kcal P:${Math.round(m.protein||0)}g`).join(', ')||'Kayıt yok';
+  const p=`Beslenme koçu olarak bugünü değerlendir. Türkçe.\n\nProfil: 95kg→83kg hedef, 183cm, 34yaş, yo-yo geçmişi\nHedef: 2200kcal, 190g protein\n\nBugün: ${Math.round(t.kcal)}kcal | P:${Math.round(t.prot)}g K:${Math.round(t.carb)}g Y:${Math.round(t.fat)}g\nÖğünler: ${ms}\nAntrenman: ${data.workouts.map(w=>w.type+' '+w.duration+'dk').join(', ')||'Yok'}\nUyku: ${data.sleep||'?'}s | Stres: ${['?','Düşük','Orta','Yüksek'][data.stress]||'?'}\n\nDeğerlendirme + 3 somut öneri.`;
+  window.open(claudeUrl(p),'_blank','noopener');
+}
+
+renderToday();
+</script>
+</body>
+</html>
